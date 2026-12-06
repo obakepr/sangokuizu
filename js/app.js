@@ -50,8 +50,12 @@ function renderHome(moveFocus = true) {
   const inner = element("div", "wrap hero-inner");
   const title = element("h1");
   title.append(element("span", "hero-title-part", "三国志"), " ", element("span", "hero-title-part", "百問百考"));
+  const guide = button("", () => renderGuide(), "button guide-link");
+  const guideIcon = element("span", "guide-link-icon", "？");
+  aria(guideIcon, "hidden", "true");
+  guide.append(guideIcon, "使い方");
   inner.append(element("p", "eyebrow", "後漢末期から赤壁まで"), title,
-    element("p", "", "人物と出来事を思い出し、時代の流れを自分の言葉でつなぐ。"));
+    element("p", "", "人物と出来事を思い出し、時代の流れを自分の言葉でつなぐ。"), guide);
   hero.append(inner);
 
   const section = element("section", "wrap main-section");

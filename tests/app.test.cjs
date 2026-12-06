@@ -122,7 +122,7 @@ function harness({ baseURI, data, read }) {
   return {
     app, dialog, errors,
     readClipboard: () => clipboard,
-    failCopy: () => { copyFails = true; },
+    failCopy: (fails = true) => { copyFails = fails; },
     active: () => active,
     download: () => savedDownload,
     async run(scripts) {
@@ -156,6 +156,13 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   const { app, dialog } = h;
   await h.run(scripts);
   assert.equal(byClass(app, "chapter-card").length, 5);
+  await byClass(app, "guide-link")[0].click();
+  assert.equal(field(app, "h1").textContent, "使い方ガイド");
+  assert.equal(byClass(app, "guide-step").length, 7);
+  assert.equal(byClass(app, "guide-diagram").length, 7);
+  assert.equal(byClass(app, "guide-value").length, 4);
+  assert(app.textContent.includes("標準解説・じっくり歴史解説・復習重点・史料重視"));
+  await button(app, "ホームに戻る").click();
   for (let index = 4; index >= 0; index--) {
     await byClass(app, "chapter-card")[index].click();
     await byClass(app, "set-card")[0].click();
@@ -215,6 +222,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   await button(app, "一括コピー").click();
   assert.equal(h.active(), output);
   assert.equal(output.selectionEnd, output.value.length);
+  h.failCopy(false);
 
   await button(app, "回答編集に戻る").click();
   quiz = byClass(app, "question");
@@ -251,16 +259,87 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
     if (result === "ai_review") assert(text.includes("自動判定：要AI確認"));
     await button(app, "回答編集に戻る").click();
   }
+
+  await button(app, "章一覧").click();
+  await byClass(app, "chapter-card")[0].click();
+  const themeSets = ["02", "03", "04"].map((id) => embedded.sets[chapterFile("01", id)]);
+  assert.equal(Object.keys(embedded.sets).length, 8);
+  assert.equal(byClass(app, "set-card").length, 4);
+  for (const [index, set] of themeSets.entries()) {
+    const card = byClass(app, "set-card")[index + 1];
+    assert(card.textContent.includes(set.title));
+    await card.click();
+    const questions = byClass(app, "question");
+    assert.equal(questions.length, 10);
+    assert.deepEqual(questions.map((node) => byClass(node, "question-title")[0].textContent), set.questions.map((q) => q.prompt));
+    const answer = questions[0].query((node) => node.tagName === "input" && node.value === "a");
+    assert.equal(answer.checked, false);
+    await check(answer);
+    if (set.id === "02") {
+      const roles = questions[3].all((node) => node.tagName === "select");
+      for (const [i, value] of [..."abcabc"].entries()) await write(roles[i], value, "change");
+      const timeline = questions[6];
+      await timeline.all((node) => node.tagName === "button" && node.textContent === "↑")[1].click();
+      await button(timeline, "この順番で確定").click();
+    }
+    if (set.id === "04") {
+      const responses = questions[1].all((node) => node.tagName === "input");
+      for (const checkbox of responses.slice(0, 3)) await check(checkbox);
+      const generals = questions[3].all((node) => node.tagName === "select");
+      for (const [i, value] of [..."bac"].entries()) await write(generals[i], value, "change");
+    }
+    if (set.id !== "03") {
+      await button(app, "回答を終了する").click();
+      await dialog.closeAs("finish");
+      assert.equal(byClass(app, "result-correct").length, 3);
+    }
+    await button(app, "第一章の問題集").click();
+  }
+
+  await byClass(app, "set-card")[2].click();
+  quiz = byClass(app, "question");
+  assert(quiz[0].query((node) => node.tagName === "input" && node.value === "a").checked);
+  const sourceQuestion = themeSets[1].questions[7];
+  assert.equal(field(quiz[7], "blockquote").textContent, sourceQuestion.passage.text);
+  assert.equal(field(quiz[7], "figcaption").textContent, sourceQuestion.passage.attribution);
+  const correctSourceChoice = (question) => question.query((node) => node.tagName === "input" && node.value === "a");
+  await check(correctSourceChoice(quiz[7]));
+  await write(field(quiz[4], "textarea"), "各地で信者を組織した。");
+  const sourceMemo = "史料の意味を復習する。";
+  await write(field(byClass(quiz[7], "memo-details")[0], "textarea"), sourceMemo);
+  await button(app, "章一覧").click();
+  await byClass(app, "guide-link")[0].click();
+  await button(app, "ホームに戻る").click();
+  await byClass(app, "chapter-card")[0].click();
+  await byClass(app, "set-card")[2].click();
+  quiz = byClass(app, "question");
+  assert.equal(correctSourceChoice(quiz[7]).checked, true);
+  assert.equal(field(byClass(quiz[7], "memo-details")[0], "textarea").value, sourceMemo);
+  await button(app, "回答を終了する").click();
+  await dialog.closeAs("finish");
+  assert.equal(byClass(app, "result-correct").length, 2);
+  assert.equal(byClass(app, "result-ai_written").length, 1);
+  const sourceExport = field(byClass(app, "preview")[0], "textarea").value;
+  const eighth = sourceExport.split("第8問｜単一選択")[1].split("第9問｜")[0];
+  for (const item of [sourceQuestion.prompt, sourceQuestion.passage.text, sourceQuestion.passage.attribution,
+    ...sourceQuestion.options.map((option) => option.label), sourceMemo, "自動判定：正解"]) {
+    assert(eighth.includes(item));
+  }
+  await button(app, "一括コピー").click();
+  assert.equal(h.readClipboard(), sourceExport);
+  await button(app, "TXTを保存").click();
+  assert.match(h.download().file, /^sangokushi_ch01_set03_\d{8}\.txt$/);
+  assert.equal(await h.download().blob.text(), sourceExport);
   assert.deepEqual(h.errors, []);
 });
 
 test("公開版はサブパスからデータを読み込み、新規セットをビルドなしで表示する", async (t) => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "data/chapters.json"), "utf8"));
-  manifest[0].sets.push("02");
-  const second = JSON.parse(fs.readFileSync(path.join(root, chapterFile("01")), "utf8"));
-  second.id = "02";
-  second.title = "追加セットの動作確認";
-  second.questions[0].prompt = "編集済みの設問。一つ選んでください。";
+  manifest[0].sets.push("05");
+  const added = JSON.parse(fs.readFileSync(path.join(root, chapterFile("01")), "utf8"));
+  added.id = "05";
+  added.title = "追加セットの動作確認";
+  added.questions[0].prompt = "編集済みの設問。一つ選んでください。";
   const served = [];
   let registeredFile = false;
   const prefix = "/project-name/";
@@ -272,8 +351,8 @@ test("公開版はサブパスからデータを読み込み、新規セット�
       res.writeHead(404).end();
     } else if (asset === "data/chapters.json") {
       res.end(JSON.stringify(manifest));
-    } else if (asset === chapterFile("01", "02")) {
-      if (registeredFile) res.end(JSON.stringify(second));
+    } else if (asset === chapterFile("01", "05")) {
+      if (registeredFile) res.end(JSON.stringify(added));
       else res.writeHead(404).end();
     } else {
       try { res.end(fs.readFileSync(path.join(root, asset))); }
@@ -296,20 +375,24 @@ test("公開版はサブパスからデータを読み込み、新規セット�
   await h.run(scripts);
   const { app } = h;
   assert(!served.some((asset) => asset.includes("/set")));
+  await byClass(app, "guide-link")[0].click();
+  assert.equal(byClass(app, "guide-step").length, 7);
+  assert(!served.some((asset) => asset.includes("/set")));
+  await button(app, "ホームに戻る").click();
   await byClass(app, "chapter-card")[0].click();
-  assert.equal(byClass(app, "set-card").length, 1);
+  assert.equal(byClass(app, "set-card").length, 4);
   assert.equal(h.errors.length, 1);
   registeredFile = true;
   await button(app, "再読み込み").click();
-  assert.equal(byClass(app, "set-card").length, 2);
+  assert.equal(byClass(app, "set-card").length, 5);
   assert(!served.includes(chapterFile("02")));
-  await byClass(app, "set-card")[1].click();
-  assert.equal(byClass(app, "question-title")[0].textContent, second.questions[0].prompt);
+  await byClass(app, "set-card")[4].click();
+  assert.equal(byClass(app, "question-title")[0].textContent, added.questions[0].prompt);
   await check(field(byClass(app, "question")[0], "input"));
   await button(app, "第一章の問題集").click();
   await byClass(app, "set-card")[0].click();
   assert.equal(field(byClass(app, "question")[0], "input").checked, false);
   await button(app, "第一章の問題集").click();
-  await byClass(app, "set-card")[1].click();
+  await byClass(app, "set-card")[4].click();
   assert.equal(field(byClass(app, "question")[0], "input").checked, true);
 });
