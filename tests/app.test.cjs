@@ -263,7 +263,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   await button(app, "章一覧へ").click();
   await byClass(app, "chapter-card")[0].click();
   const themeSets = ["02", "03", "04"].map((id) => embedded.sets[chapterFile("01", id)]);
-  assert.equal(Object.keys(embedded.sets).length, 16);
+  assert.equal(Object.keys(embedded.sets).length, 26);
   assert.equal(byClass(app, "set-card").length, 4);
   for (const [index, set] of themeSets.entries()) {
     const card = byClass(app, "set-card")[index + 1];
