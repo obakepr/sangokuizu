@@ -110,6 +110,8 @@ def check_set(data, chapter_id, set_id):
     check_text(data, ("id", "chapterId", "title", "description", "scope"))
     require(data["id"] == set_id and data["chapterId"] == chapter_id, "ファイル名・章フォルダとIDが一致していません。")
     require(type(data.get("version")) is int and data["version"] > 0, "version は正の整数で指定してください。")
+    kind = data.get("kind", "comprehensive")
+    require(kind in ("comprehensive", "theme"), "kind は comprehensive または theme を指定してください。")
     questions = data.get("questions")
     require(isinstance(questions, list) and len(questions) == sum(BALANCE.values()), "問題集は10問です。")
     for index, question in enumerate(questions, start=1):
@@ -118,8 +120,9 @@ def check_set(data, chapter_id, set_id):
         except ValueError as error:
             raise ValueError(f"第{index}問：{error}") from error
     require(len({question["id"] for question in questions}) == len(questions), "問題IDがセット内で重複しています。")
-    counts = Counter(question["category"] for question in questions)
-    require(counts == BALANCE, f"基本4、時系列・人物関係2、記述3、掘り下げ1の構成にしてください。現在 {dict(counts)}")
+    if kind == "comprehensive":
+        counts = Counter(question["category"] for question in questions)
+        require(counts == BALANCE, f"総合問題は基本4、時系列・人物関係2、記述3、掘り下げ1の構成にしてください。現在 {dict(counts)}")
 
 
 def read_data():
