@@ -171,7 +171,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
     assert.equal(quiz.length, 10);
     assert.equal(byClass(app, "solution").length, 0);
     assert.deepEqual(quiz.map((node) => byClass(node, "question-title")[0].textContent), set.questions.map((q) => q.prompt));
-    if (index) await button(app, "章一覧").click();
+    if (index) await button(app, "章一覧へ").click();
   }
   let quiz = byClass(app, "question");
   await check(field(quiz[0], "input"));
@@ -232,7 +232,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   await dialog.closeAs("finish");
   assert.equal(byClass(app, "result-correct").length, 3);
 
-  await button(app, "章一覧").click();
+  await button(app, "章一覧へ").click();
   await byClass(app, "chapter-card")[2].click();
   await byClass(app, "set-card")[0].click();
   await write(field(byClass(app, "question")[2], "input"), "劉玄徳です");
@@ -240,7 +240,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   await dialog.closeAs("finish");
   assert.equal(byClass(app, "result-correct").length, 1);
 
-  await button(app, "章一覧").click();
+  await button(app, "章一覧へ").click();
   await byClass(app, "chapter-card")[4].click();
   await byClass(app, "set-card")[0].click();
   for (const [answer, result] of [
@@ -260,10 +260,10 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
     await button(app, "回答編集に戻る").click();
   }
 
-  await button(app, "章一覧").click();
+  await button(app, "章一覧へ").click();
   await byClass(app, "chapter-card")[0].click();
   const themeSets = ["02", "03", "04"].map((id) => embedded.sets[chapterFile("01", id)]);
-  assert.equal(Object.keys(embedded.sets).length, 8);
+  assert.equal(Object.keys(embedded.sets).length, 16);
   assert.equal(byClass(app, "set-card").length, 4);
   for (const [index, set] of themeSets.entries()) {
     const card = byClass(app, "set-card")[index + 1];
@@ -293,7 +293,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
       await dialog.closeAs("finish");
       assert.equal(byClass(app, "result-correct").length, 3);
     }
-    await button(app, "第一章の問題集").click();
+    await byClass(app, "return-button")[0].click();
   }
 
   await byClass(app, "set-card")[2].click();
@@ -307,7 +307,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   await write(field(quiz[4], "textarea"), "各地で信者を組織した。");
   const sourceMemo = "史料の意味を復習する。";
   await write(field(byClass(quiz[7], "memo-details")[0], "textarea"), sourceMemo);
-  await button(app, "章一覧").click();
+  await button(app, "章一覧へ").click();
   await byClass(app, "guide-link")[0].click();
   await button(app, "ホームに戻る").click();
   await byClass(app, "chapter-card")[0].click();
@@ -330,6 +330,52 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   await button(app, "TXTを保存").click();
   assert.match(h.download().file, /^sangokushi_ch01_set03_\d{8}\.txt$/);
   assert.equal(await h.download().blob.text(), sourceExport);
+
+  await button(app, "章一覧へ").click();
+  await byClass(app, "chapter-card")[1].click();
+  const chapterBack = byClass(app, "return-button")[0];
+  assert(chapterBack.textContent.includes("章一覧へ戻る"));
+  assert.equal(button(app, "章一覧へ"), undefined);
+  await chapterBack.click();
+  await byClass(app, "chapter-card")[1].click();
+  assert.equal(byClass(app, "set-card").length, 4);
+  for (const [index, title] of ["何進と十常侍", "董卓と反董卓連合", "遷都と董卓の最期"].entries()) {
+    const card = byClass(app, "set-card")[index + 1];
+    const set = embedded.sets[chapterFile("02", "0" + (index + 2))];
+    assert(card.textContent.includes(title));
+    await card.click();
+    const questions = byClass(app, "question");
+    assert.equal(questions.length, 10);
+    assert.deepEqual(questions.map((node) => byClass(node, "question-title")[0].textContent), set.questions.map((q) => q.prompt));
+    assert.deepEqual(questions.flatMap((node, i) => field(node, "textarea").parentElement.tagName === "fieldset" ? [i + 1] : []), [4, 10]);
+    assert(byClass(app, "return-button")[0].textContent.includes("第二章の問題集へ戻る"));
+    await byClass(app, "return-button")[0].click();
+  }
+
+  await byClass(app, "set-card")[1].click();
+  quiz = byClass(app, "question");
+  for (const option of quiz[2].all((node) => node.tagName === "input" && ["a", "c", "e"].includes(node.value))) {
+    await check(option);
+  }
+  await write(field(quiz[7], "select"), "a", "change");
+  for (const index of [1, 2, 3]) {
+    await quiz[8].all((node) => node.tagName === "button" && node.textContent === "↑")[index].click();
+  }
+  await button(quiz[8], "この順番で確定").click();
+  const memoForChapterTwo = "宮廷に呼び出した経緯を確認したい。";
+  await write(field(byClass(quiz[7], "memo-details")[0], "textarea"), memoForChapterTwo);
+  await write(quiz[3].query((node) => node.tagName === "textarea" && node.parentElement.tagName === "fieldset"), "蹇碩が何進の殺害を図った。");
+  await button(app, "回答を終了する").click();
+  await dialog.closeAs("finish");
+  assert.equal(byClass(app, "result-correct").length, 3);
+  assert.equal(byClass(app, "result-ai_written").length, 1);
+  const chapterTwoExport = field(byClass(app, "preview")[0], "textarea").value;
+  for (const expected of ["問題集02：何進と十常侍", "張譲", memoForChapterTwo, "蹇碩が何進の殺害を図った。", "参考解説：", embedded.instructions]) {
+    assert(chapterTwoExport.includes(expected));
+  }
+  assert(byClass(app, "return-button")[0].textContent.includes("第二章の問題集へ戻る"));
+  await byClass(app, "return-button")[0].click();
+  assert.equal(byClass(app, "set-card").length, 4);
   assert.deepEqual(h.errors, []);
 });
 
@@ -389,10 +435,10 @@ test("公開版はサブパスからデータを読み込み、新規セット�
   await byClass(app, "set-card")[4].click();
   assert.equal(byClass(app, "question-title")[0].textContent, added.questions[0].prompt);
   await check(field(byClass(app, "question")[0], "input"));
-  await button(app, "第一章の問題集").click();
+  await byClass(app, "return-button")[0].click();
   await byClass(app, "set-card")[0].click();
   assert.equal(field(byClass(app, "question")[0], "input").checked, false);
-  await button(app, "第一章の問題集").click();
+  await byClass(app, "return-button")[0].click();
   await byClass(app, "set-card")[4].click();
   assert.equal(field(byClass(app, "question")[0], "input").checked, true);
 });

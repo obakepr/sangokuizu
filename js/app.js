@@ -74,15 +74,17 @@ function renderHome(moveFocus = true) {
   mount(view, title, moveFocus);
 }
 
-function breadcrumbs(chapter) {
-  const bar = element("nav", "breadcrumbs");
-  aria(bar, "label", "現在の位置");
-  bar.append(button("章一覧", () => renderHome(), "link-button"));
-  if (chapter) {
-    const slash = element("span", "", "／");
-    aria(slash, "hidden", "true");
-    bar.append(slash, button(chapter.number + "の問題集", () => renderChapter(chapter), "link-button"));
-  }
+function returnNavigation(chapter) {
+  const bar = element("nav", "return-nav");
+  aria(bar, "label", "戻る");
+  const destination = chapter ? chapter.number + "の問題集へ戻る" : "章一覧へ戻る";
+  const goBack = chapter ? () => renderChapter(chapter) : () => renderHome();
+  const back = button("", goBack, "button return-button");
+  const arrow = element("span", "", "←");
+  aria(arrow, "hidden", "true");
+  back.append(arrow, destination);
+  bar.append(back);
+  if (chapter) bar.append(button("章一覧へ", () => renderHome(), "link-button"));
   return bar;
 }
 
@@ -107,7 +109,7 @@ async function renderChapter(chapter) {
   const loading = element("p", "small", "問題集を読み込んでいます。");
   loading.setAttribute("role", "status");
   list.append(loading);
-  page.append(breadcrumbs(), header, head, list);
+  page.append(returnNavigation(), header, head, list);
   mount(page, heading);
 
   const loaded = await Promise.allSettled(chapter.sets.map((id) => catalog.loadSet(chapter, id)));
@@ -393,7 +395,7 @@ function renderQuiz(chapter, setData, session) {
   const actions = element("div", "actions");
   actions.append(button("回答を終了する", () => finishQuiz(chapter, setData, session), "button primary"));
   finish.append(count, actions, element("p", "small", "回答と学習メモはタブ内に保持します。再読み込みやタブを閉じると消えます。"));
-  page.append(breadcrumbs(chapter), header, questions, finish);
+  page.append(returnNavigation(chapter), header, questions, finish);
   mount(page, heading);
 }
 
@@ -558,7 +560,7 @@ function renderResult(chapter, setData, session) {
   setData.questions.forEach((q, i) => results.append(renderVerdict(q, i, session.responses.get(q.id), grades[i])));
   const exportSection = exportPanel(chapter, setData, session, grades);
   exportSection.style.marginTop = "1rem";
-  page.append(breadcrumbs(chapter), header, score, exportSection, results);
+  page.append(returnNavigation(chapter), header, score, exportSection, results);
   mount(page, heading);
 }
 
