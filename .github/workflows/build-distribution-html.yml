@@ -1,0 +1,32 @@
+name: 配布用HTMLを生成
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v6
+
+      - name: Pythonをセットアップ
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 配布用HTMLを生成
+        run: python3 scripts/build.py
+
+      - name: 配布用HTMLをアップロード
+        uses: actions/upload-artifact@v7
+        with:
+          name: sangokushi_hyakumon_hyakukou
+          path: dist/sangokushi_hyakumon_hyakukou.html
+          if-no-files-found: error
