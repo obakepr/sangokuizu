@@ -1,0 +1,259 @@
+{
+  "id": "01",
+  "chapterId": "02",
+  "title": "董卓の時代・総合問題",
+  "description": "何進、反董卓連合、遷都、王允と呂布の動きを振り返る。",
+  "scope": "185〜192年中心",
+  "version": 2,
+  "questions": [
+    {
+      "id": "enthronement",
+      "category": "basic",
+      "type": "single",
+      "prompt": "董卓が189年に劉弁を廃したあと、皇帝に立てたのは誰ですか。一つ選んでください。",
+      "reference": "劉協（献帝）です。劉弁は弘農王に降されました。劉協は即位前、陳留王でした。",
+      "sourceRefs": "『後漢書』孝献帝紀・董卓列伝",
+      "sourceBasis": "正史本文",
+      "options": [
+        {
+          "id": "xie",
+          "label": "劉協"
+        },
+        {
+          "id": "bian",
+          "label": "劉弁"
+        },
+        {
+          "id": "yu",
+          "label": "劉虞"
+        },
+        {
+          "id": "biao",
+          "label": "劉表"
+        }
+      ],
+      "correctAnswer": "xie"
+    },
+    {
+      "id": "sequence",
+      "category": "relations",
+      "type": "order",
+      "prompt": "三つの出来事を、発生した時期が古い順に並べ替えてください。",
+      "reference": "189年に何進が宦官に殺され、同年に劉協が即位し、翌190年に董卓に反対する諸侯が一斉に挙兵しました。",
+      "sourceRefs": "『後漢書』何進列伝・孝献帝紀、『三国志』魏書・武帝紀",
+      "sourceBasis": "正史本文",
+      "items": [
+        {
+          "id": "uprising",
+          "label": "董卓に反対する諸侯が一斉に挙兵する"
+        },
+        {
+          "id": "he",
+          "label": "何進が宦官に殺される"
+        },
+        {
+          "id": "xie",
+          "label": "劉協が即位する"
+        }
+      ],
+      "correctAnswer": [
+        "he",
+        "xie",
+        "uprising"
+      ]
+    },
+    {
+      "id": "power",
+      "category": "written",
+      "type": "causal",
+      "prompt": "董卓はどのような経緯で朝廷の実権を握ったのでしょうか。宮廷で何が起き、董卓が何をしたかをつなげて説明してください。",
+      "reference": "霊帝の死後、何進は宦官排除を進めようとし、董卓ら外部の軍を招きました。何進が殺害されると宮中で武力衝突が起こり、皇帝らは宮廷の外へ出ました。董卓は帰還途中の皇帝らを迎え、兵力を拡大し、皇帝の廃立を行いました。",
+      "sourceRefs": "『後漢書』何進列伝・董卓列伝、『三国志』魏書・董卓伝",
+      "sourceBasis": "正史本文"
+    },
+    {
+      "id": "alliance",
+      "category": "basic",
+      "type": "multi",
+      "prompt": "190年、董卓に対抗して挙兵した諸侯にあたる人物をすべて選んでください。",
+      "reference": "曹操・袁術・韓馥は董卓に対抗する側で挙兵しました。李傕と郭汜は董卓方の武将です。連合側の盟主には袁紹が推されました。",
+      "sourceRefs": "『三国志』魏書・武帝紀、『三国志』魏書・董卓伝",
+      "sourceBasis": "正史本文",
+      "options": [
+        {
+          "id": "cao",
+          "label": "曹操"
+        },
+        {
+          "id": "li",
+          "label": "李傕"
+        },
+        {
+          "id": "han",
+          "label": "韓馥"
+        },
+        {
+          "id": "guo",
+          "label": "郭汜"
+        },
+        {
+          "id": "yuan",
+          "label": "袁術"
+        }
+      ],
+      "correctAnswer": [
+        "cao",
+        "han",
+        "yuan"
+      ]
+    },
+    {
+      "id": "campaigns",
+      "category": "deep",
+      "type": "match",
+      "prompt": "反董卓の戦いに関連する人物と行動を組み合わせてください。選択肢の重複使用はできません。",
+      "reference": "曹操は滎陽の汴水で徐栄に敗れ、孫堅は陽人で董卓軍を破りました。袁紹は連合の盟主に推されました。",
+      "sourceRefs": "『三国志』魏書・武帝紀、『三国志』呉書・孫堅伝",
+      "sourceBasis": "正史本文",
+      "items": [
+        {
+          "id": "cao",
+          "label": "曹操"
+        },
+        {
+          "id": "sun",
+          "label": "孫堅"
+        },
+        {
+          "id": "yuan",
+          "label": "袁紹"
+        }
+      ],
+      "options": [
+        {
+          "id": "union",
+          "label": "連合の盟主に推された"
+        },
+        {
+          "id": "yang",
+          "label": "陽人で董卓軍を破った"
+        },
+        {
+          "id": "bian",
+          "label": "滎陽の汴水で徐栄に敗れた"
+        }
+      ],
+      "unique": true,
+      "correctAnswer": {
+        "cao": "bian",
+        "sun": "yang",
+        "yuan": "union"
+      }
+    },
+    {
+      "id": "coordination",
+      "category": "written",
+      "type": "compare",
+      "prompt": "反董卓連合がまとまって戦う上で、何が障害となったのでしょうか。諸侯の立場の違いや軍事行動に着目して説明してください。",
+      "reference": "同じ相手に反対しても各諸侯は独自の軍と拠点を持っていました。『武帝紀』では諸軍が董卓の軍を恐れて進まず、曹操が進軍を主張します。孫堅伝には補給を担った袁術が一時軍糧を止めた記述もあり、進軍する側と支援する側の利害が常に一致しなかったと考えられます。",
+      "sourceRefs": "『三国志』魏書・武帝紀、『三国志』呉書・孫堅伝",
+      "sourceBasis": "正史本文"
+    },
+    {
+      "id": "regent",
+      "category": "basic",
+      "type": "fill",
+      "prompt": "189年、劉弁の即位に伴って臨朝した皇太后は【①】です。空欄に、姓が分かる形で名を記入してください。",
+      "reference": "何太后です。霊帝の皇后で劉弁の母にあたり、大将軍・何進の妹でした。",
+      "sourceRefs": "『後漢書』孝霊帝紀・皇后紀（霊思何皇后）・何進列伝",
+      "sourceBasis": "正史本文",
+      "items": [
+        {
+          "id": "name",
+          "label": "① 皇太后の名"
+        }
+      ],
+      "correctAnswer": {
+        "name": [
+          "何太后",
+          "何皇太后",
+          "霊思何皇后",
+          "靈思何皇后",
+          "何氏",
+          "何"
+        ]
+      }
+    },
+    {
+      "id": "victory",
+      "category": "written",
+      "type": "essay",
+      "prompt": "王允と呂布の行動を例に、宮廷の中から董卓を倒す試みにはどのような特徴があったか説明してください。",
+      "reference": "王允は朝廷内部の立場を持ち、呂布は董卓の側近で身近に接することができました。計画は董卓が宮廷に赴く機会を利用しています。宮廷内の人脈や接近できる立場に注目すると、諸侯が外から攻める方法との違いが見えてきます。",
+      "sourceRefs": "『後漢書』王允列伝・董卓列伝、『三国志』魏書・呂布伝",
+      "sourceBasis": "正史本文"
+    },
+    {
+      "id": "capital",
+      "category": "basic",
+      "type": "bank",
+      "prompt": "190年、董卓の主導で都は【①】から【②】へ移されました。語群から選んでください。重複使用はできません。",
+      "reference": "洛陽から長安へ移りました。『後漢書』は、遷都に伴う洛陽の住民の移動と、市街や宮殿などが焼かれたことを記します。",
+      "sourceRefs": "『後漢書』孝献帝紀・董卓列伝",
+      "sourceBasis": "正史本文",
+      "items": [
+        {
+          "id": "from",
+          "label": "① 移転前"
+        },
+        {
+          "id": "to",
+          "label": "② 移転先"
+        }
+      ],
+      "options": [
+        {
+          "id": "xu",
+          "label": "許"
+        },
+        {
+          "id": "luo",
+          "label": "洛陽"
+        },
+        {
+          "id": "ye",
+          "label": "鄴"
+        },
+        {
+          "id": "chang",
+          "label": "長安"
+        }
+      ],
+      "unique": true,
+      "correctAnswer": {
+        "from": "luo",
+        "to": "chang"
+      }
+    },
+    {
+      "id": "assassination",
+      "category": "relations",
+      "type": "tf",
+      "prompt": "「192年、王允は呂布と協力して董卓を倒した。」正しければ○、誤っていれば×を選んでください。",
+      "reference": "王允は呂布らとともに計画を立て、呂布は董卓の殺害に加わりました。『三国志』呂布伝は、董卓と呂布の関係が悪化していたことも記します。",
+      "sourceRefs": "『後漢書』王允列伝、『三国志』魏書・呂布伝",
+      "sourceBasis": "正史本文",
+      "options": [
+        {
+          "id": "yes",
+          "label": "○ 正しい"
+        },
+        {
+          "id": "no",
+          "label": "× 誤り"
+        }
+      ],
+      "correctAnswer": "yes"
+    }
+  ]
+}

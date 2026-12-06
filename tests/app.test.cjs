@@ -1,0 +1,286 @@
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { test } = require("node:test");
+const vm = require("node:vm");
+
+const root = path.resolve(__dirname, "..");
+
+// DOM、クリップボード、ファイル保存の境界をテストで置き換える。
+function harness({ baseURI, data, read }) {
+  const errors = [];
+  let clipboard = "";
+  let copyFails = false;
+  let active = null;
+  let savedDownload = null;
+  let blob = null;
+  class Node {
+    constructor(tag, own = "") {
+      this.tagName = tag;
+      this.ownText = own;
+      this.value = "";
+      this.children = [];
+      this.parentElement = null;
+      this.dataset = {};
+      this.events = new Map();
+      this.attributes = new Map();
+      this.style = {};
+      this.disabled = false;
+      this.open = false;
+      this.checked = false;
+      this.id = "";
+    }
+    append(...nodes) {
+      for (const raw of nodes) {
+        const node = typeof raw === "string" ? new Node("#text", raw) : raw;
+        if (node.tagName === "#fragment") {
+          this.append(...node.children);
+        } else {
+          node.parentElement = this;
+          this.children.push(node);
+        }
+      }
+    }
+    get textContent() {
+      return this.ownText + this.children.map((node) => node.textContent).join("");
+    }
+    set textContent(value) { this.replaceChildren(); this.ownText = value; }
+    get options() { return this.children.filter((node) => node.tagName === "option"); }
+    replaceChildren(...nodes) { this.children.forEach((node) => { node.parentElement = null; }); this.children = []; this.ownText = ""; this.append(...nodes); }
+    addEventListener(type, handler) {
+      if (!this.events.has(type)) this.events.set(type, []);
+      this.events.get(type).push(handler);
+    }
+    async fire(type) {
+      const handlers = this.events.get(type) || [];
+      for (const handler of handlers) await handler({ target: this });
+      if (["click", "input", "change"].includes(type) && this.parentElement) await this.parentElement.fire(type);
+    }
+    setAttribute(name, value) { this.attributes.set(name, value); }
+    remove() {
+      this.parentElement.children = this.parentElement.children.filter((node) => node !== this);
+      this.parentElement = null;
+    }
+    isDisabled() { return this.disabled || Boolean(this.parentElement?.isDisabled()); }
+    click() {
+      if (this.isDisabled()) return;
+      if (this.tagName === "a") savedDownload = { file: this.download, blob };
+      if (this.tagName === "summary") this.parentElement.open = !this.parentElement.open;
+      return this.fire("click");
+    }
+    focus() { active = this; }
+    select() { this.selectionStart = 0; this.selectionEnd = this.value.length; }
+    setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }
+    showModal() { this.open = true; }
+    async closeAs(value) { this.open = false; this.returnValue = value; await this.fire("close"); }
+    query(test) { return this.all(test)[0]; }
+    all(test) { return this.children.flatMap((node) => [...(test(node) ? [node] : []), ...node.all(test)]); }
+  }
+  const body = new Node("body");
+  const app = new Node("main");
+  app.id = "app";
+  const home = new Node("button");
+  home.id = "home-button";
+  const dialog = new Node("dialog");
+  dialog.id = "finish-dialog";
+  const message = new Node("p");
+  message.id = "finish-message";
+  dialog.append(message);
+  body.append(home, app, dialog);
+  const doc = {
+    body, baseURI,
+    getElementById(id) {
+      if (id === "quiz-data" && data !== undefined) return { textContent: data };
+      return body.query((node) => node.id === id);
+    },
+    querySelector(selector) { return body.query((node) => "#" + node.id === selector); },
+    createElement(tag) { return new Node(tag); },
+    createDocumentFragment() { return new Node("#fragment"); },
+    execCommand(command) {
+      assert.equal(command, "copy");
+      if (copyFails) return false;
+      clipboard = active.value;
+      return true;
+    }
+  };
+  const sandbox = vm.createContext({
+    document: doc,
+    navigator: { clipboard: { async writeText(text) { if (copyFails) throw Error("blocked"); clipboard = text; } } },
+    window: { scrollTo() {} },
+    Blob,
+    fetch: read,
+    URL: class extends URL {
+      static createObjectURL(created) { blob = created; return "blob:test"; }
+      static revokeObjectURL() {}
+    },
+    setTimeout: () => {},
+    console: { error: (error) => errors.push(error) }
+  });
+
+  return {
+    app, dialog, errors,
+    readClipboard: () => clipboard,
+    failCopy: () => { copyFails = true; },
+    active: () => active,
+    download: () => savedDownload,
+    async run(scripts) {
+      for (const script of scripts) await vm.runInContext(script, sandbox);
+    }
+  };
+}
+
+const byClass = (root, klass) => root.all((node) => node.className?.split(" ").includes(klass));
+const button = (root, label) => root.query((node) => node.tagName === "button" && node.textContent === label);
+const field = (root, tag) => root.query((node) => node.tagName === tag);
+async function write(control, value, event = "input") { control.value = value; await control.fire(event); }
+async function check(control) { control.checked = true; await control.fire("change"); }
+
+function chapterFile(id, set = "01") {
+  return "data/chapter" + id + "/set" + set + ".json";
+}
+
+test("配布版はオフラインで全5章を開けて、回答・採点・提出ができる", async () => {
+  execFileSync("python3", ["scripts/build.py"], { cwd: root });
+  const html = fs.readFileSync(path.join(root, "dist/sangokushi_hyakumon_hyakukou.html"), "utf8");
+  const [, data] = html.match(/<script type="application\/json" id="quiz-data">([\s\S]*?)<\/script>/);
+  const scripts = [...html.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+  assert.doesNotMatch(html, /<(?:script[^>]+src=|link\b)|@import/);
+  const embedded = JSON.parse(data);
+  assert.equal(embedded.instructions, fs.readFileSync(path.join(root, "data/ai-instructions.txt"), "utf8").trimEnd());
+  const h = harness({
+    baseURI: "file:///sangokushi_hyakumon_hyakukou.html", data,
+    read() { assert.fail("配布版が追加のファイルを取得しました。"); }
+  });
+  const { app, dialog } = h;
+  await h.run(scripts);
+  assert.equal(byClass(app, "chapter-card").length, 5);
+  for (let index = 4; index >= 0; index--) {
+    await byClass(app, "chapter-card")[index].click();
+    await byClass(app, "set-card")[0].click();
+    const quiz = byClass(app, "question");
+    const set = embedded.sets[chapterFile(String(index + 1).padStart(2, "0"))];
+    assert.equal(quiz.length, 10);
+    assert.equal(byClass(app, "solution").length, 0);
+    assert.deepEqual(quiz.map((node) => byClass(node, "question-title")[0].textContent), set.questions.map((q) => q.prompt));
+    if (index) await button(app, "章一覧").click();
+  }
+  let quiz = byClass(app, "question");
+  await check(field(quiz[0], "input"));
+  await write(field(quiz[1], "textarea"), "疫病や生活の不安。");
+  await check(field(quiz[2], "input"));
+  await write(field(quiz[3], "input"), "　張 角 ");
+  await button(quiz[3], "未学習").click();
+  assert(field(quiz[3], "fieldset").disabled);
+  const notePanel = byClass(quiz[9], "memo-details")[0];
+  assert.equal(notePanel.open, false);
+  await field(notePanel, "summary").click();
+  const memo = "疑問をあとで確認する。\n補足。";
+  await write(field(notePanel, "textarea"), memo);
+  await field(notePanel, "summary").click();
+  assert(notePanel.textContent.includes("入力済み"));
+  const sorting = quiz[4];
+  assert.equal(byClass(sorting, "status")[0].textContent, "未回答");
+  await sorting.all((node) => node.tagName === "button" && node.textContent === "↑")[1].click();
+  assert.equal(byClass(sorting, "status")[0].textContent, "部分回答");
+  await sorting.all((node) => node.tagName === "button" && node.textContent === "↑")[2].click();
+  await button(sorting, "この順番で確定").click();
+
+  await button(app, "回答を終了する").click();
+  assert(dialog.open);
+  await dialog.closeAs("finish");
+  assert.equal(byClass(app, "result-correct").length, 2);
+  assert.equal(byClass(app, "result-partial").length, 1);
+  assert.equal(byClass(app, "result-ai_written").length, 1);
+  assert.equal(byClass(app, "result-unlearned").length, 1);
+  const solution = byClass(app, "solution")[0];
+  assert(!solution.open);
+  await field(solution, "summary").click();
+  assert(solution.open && solution.textContent.includes("皇帝の母方や后妃"));
+  const output = field(byClass(app, "preview")[0], "textarea");
+  assert.match(output.value, /保持した入力（正式回答の対象外）/);
+  assert.equal([...output.value.matchAll(/^第\d+問｜/gm)].length, 10);
+  assert(output.value.includes(memo));
+  assert(output.value.includes(embedded.instructions));
+
+  await button(app, "一括コピー").click();
+  assert.equal(h.readClipboard(), output.value);
+  await button(app, "TXTを保存").click();
+  const download = h.download();
+  assert.match(download.file, /^sangokushi_ch01_set01_\d{8}\.txt$/);
+  assert.equal(await download.blob.text(), output.value);
+  h.failCopy();
+  await button(app, "一括コピー").click();
+  assert.equal(h.active(), output);
+  assert.equal(output.selectionEnd, output.value.length);
+
+  await button(app, "回答編集に戻る").click();
+  quiz = byClass(app, "question");
+  await button(quiz[3], "未学習").click();
+  assert.equal(field(quiz[3], "input").value, "　張 角 ");
+  await button(app, "回答を終了する").click();
+  await dialog.closeAs("finish");
+  assert.equal(byClass(app, "result-correct").length, 3);
+  assert.deepEqual(h.errors, []);
+});
+
+test("公開版はサブパスからデータを読み込み、新規セットをビルドなしで表示する", async (t) => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "data/chapters.json"), "utf8"));
+  manifest[0].sets.push("02");
+  const second = JSON.parse(fs.readFileSync(path.join(root, chapterFile("01")), "utf8"));
+  second.id = "02";
+  second.title = "追加セットの動作確認";
+  second.questions[0].prompt = "編集済みの設問。一つ選んでください。";
+  const served = [];
+  let registeredFile = false;
+  const prefix = "/project-name/";
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url, "http://localhost").pathname;
+    const asset = pathname.slice(prefix.length) || "index.html";
+    served.push(asset);
+    if (!pathname.startsWith(prefix) || !/^(index\.html|(?:css|js|data)\/[a-z0-9/.-]+)$/.test(asset)) {
+      res.writeHead(404).end();
+    } else if (asset === "data/chapters.json") {
+      res.end(JSON.stringify(manifest));
+    } else if (asset === chapterFile("01", "02")) {
+      if (registeredFile) res.end(JSON.stringify(second));
+      else res.writeHead(404).end();
+    } else {
+      try { res.end(fs.readFileSync(path.join(root, asset))); }
+      catch { res.writeHead(404).end(); }
+    }
+  });
+  t.after(() => server.close());
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const baseURI = "http://127.0.0.1:" + server.address().port + prefix;
+  const index = await (await fetch(baseURI)).text();
+  const scripts = await Promise.all([...index.matchAll(/<script defer src="([^"]+)"/g)].map(async ([, src]) => {
+    const response = await fetch(new URL(src, baseURI));
+    assert(response.ok);
+    return response.text();
+  }));
+  const cssUrl = index.match(/<link rel="stylesheet" href="([^"]+)"/)[1];
+  assert((await fetch(new URL(cssUrl, baseURI))).ok);
+
+  const h = harness({ baseURI, read: fetch });
+  await h.run(scripts);
+  const { app } = h;
+  assert(!served.some((asset) => asset.includes("/set")));
+  await byClass(app, "chapter-card")[0].click();
+  assert.equal(byClass(app, "set-card").length, 1);
+  assert.equal(h.errors.length, 1);
+  registeredFile = true;
+  await button(app, "再読み込み").click();
+  assert.equal(byClass(app, "set-card").length, 2);
+  assert(!served.includes(chapterFile("02")));
+  await byClass(app, "set-card")[1].click();
+  assert.equal(byClass(app, "question-title")[0].textContent, second.questions[0].prompt);
+  await check(field(byClass(app, "question")[0], "input"));
+  await button(app, "第一章の問題集").click();
+  await byClass(app, "set-card")[0].click();
+  assert.equal(field(byClass(app, "question")[0], "input").checked, false);
+  await button(app, "第一章の問題集").click();
+  await byClass(app, "set-card")[1].click();
+  assert.equal(field(byClass(app, "question")[0], "input").checked, true);
+});

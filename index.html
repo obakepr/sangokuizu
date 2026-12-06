@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183a31">
+<title>三国志 百問百考</title>
+<link rel="stylesheet" href="./css/style.css">
+<script defer src="./js/quiz.js"></script>
+<script defer src="./js/grading.js"></script>
+<script defer src="./js/export.js"></script>
+<script defer src="./js/catalog.js"></script>
+<script defer src="./js/app.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <button type="button" class="brand" id="home-button" aria-label="三国志 百問百考の章一覧へ"><span class="seal" aria-hidden="true">考</span>三国志 百問百考</button>
+    <span class="mast-label">理解度確認問題集</span>
+  </div>
+</header>
+<main id="app"><div class="narrow page"><p role="status">問題集を読み込んでいます。</p><noscript><p>利用するには JavaScript を有効にしてください。</p></noscript></div></main>
+<footer class="footer"><div class="wrap">出題範囲　後漢末期から208年・赤壁の戦いまで</div></footer>
+<dialog id="finish-dialog" aria-labelledby="finish-title">
+  <form method="dialog">
+    <h2 id="finish-title">回答を終了しますか？</h2>
+    <p id="finish-message"></p>
+    <div class="actions">
+      <button type="submit" value="cancel" class="button" autofocus>回答を続ける</button>
+      <button type="submit" value="finish" class="button primary">終了して結果を見る</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

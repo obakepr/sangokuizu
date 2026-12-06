@@ -1,0 +1,237 @@
+{
+  "id": "01",
+  "chapterId": "04",
+  "title": "諸侯の争い・総合問題",
+  "description": "宛城・下邳・官渡を、諸侯や朝廷の動きと合わせて振り返る。",
+  "scope": "196〜200年中心",
+  "version": 2,
+  "questions": [
+    {
+      "id": "xu",
+      "category": "basic",
+      "type": "single",
+      "prompt": "曹操が196年に献帝を迎えたあと、都を移した先はどこですか。一つ選んでください。",
+      "reference": "許です。献帝はいったん洛陽に戻りましたが、196年に都は許へ移りました。",
+      "sourceRefs": "『後漢書』孝献帝紀、『三国志』魏書・武帝紀",
+      "sourceBasis": "正史本文",
+      "options": [
+        {
+          "id": "luo",
+          "label": "洛陽"
+        },
+        {
+          "id": "chang",
+          "label": "長安"
+        },
+        {
+          "id": "xu",
+          "label": "許"
+        },
+        {
+          "id": "ye",
+          "label": "鄴"
+        }
+      ],
+      "correctAnswer": "xu"
+    },
+    {
+      "id": "court",
+      "category": "written",
+      "type": "essay",
+      "prompt": "献帝を迎え入れたことは、曹操にとってどのような政治的意味がありましたか。",
+      "reference": "朝廷を保護し、漢の官職・詔命を通じて政治を進める立場を得ました。荀彧は漢王朝への奉仕や各地の人々を服させる政治上の利点を論じています。朝廷の機能を支える側面と、曹操の政治的な立場が強まる側面の両方を考えられます。",
+      "sourceRefs": "『三国志』魏書・荀彧伝、『三国志』魏書・武帝紀",
+      "sourceBasis": "正史本文"
+    },
+    {
+      "id": "wancheng",
+      "category": "basic",
+      "type": "multi",
+      "prompt": "197年の宛城で張繍が反撃したとき、曹操側で亡くなった人物をすべて選んでください。",
+      "reference": "典韋・曹昂・曹安民です。典韋は曹操の護衛、曹昂は曹操の子、曹安民は曹操の兄の子でした。",
+      "sourceRefs": "『三国志』魏書・武帝紀、『三国志』魏書・典韋伝・張繍伝",
+      "sourceBasis": "正史本文",
+      "options": [
+        {
+          "id": "dian",
+          "label": "典韋"
+        },
+        {
+          "id": "ang",
+          "label": "曹昂"
+        },
+        {
+          "id": "xiahou",
+          "label": "夏侯惇"
+        },
+        {
+          "id": "min",
+          "label": "曹安民"
+        },
+        {
+          "id": "xu",
+          "label": "許褚"
+        }
+      ],
+      "correctAnswer": [
+        "dian",
+        "ang",
+        "min"
+      ]
+    },
+    {
+      "id": "shouchun",
+      "category": "basic",
+      "type": "bank",
+      "prompt": "197年、袁術が皇帝を称したとき、その拠点は【①】でした。語群から選んでください。空欄は一つです。",
+      "reference": "寿春です。袁術は淮南の寿春を拠点として帝号を称しました。",
+      "sourceRefs": "『後漢書』袁術列伝、『三国志』魏書・袁術伝",
+      "sourceBasis": "正史本文",
+      "items": [
+        {
+          "id": "seat",
+          "label": "① 袁術の拠点"
+        }
+      ],
+      "options": [
+        {
+          "id": "shou",
+          "label": "寿春"
+        },
+        {
+          "id": "xia",
+          "label": "下邳"
+        },
+        {
+          "id": "xu",
+          "label": "許"
+        },
+        {
+          "id": "ye",
+          "label": "鄴"
+        }
+      ],
+      "correctAnswer": {
+        "seat": "shou"
+      }
+    },
+    {
+      "id": "correction",
+      "category": "written",
+      "type": "correctText",
+      "prompt": "「袁術は献帝の朝廷から帝位を譲られて皇帝になった。」この説明の誤りを訂正してください。補足があれば書いて構いません。",
+      "reference": "袁術は献帝から譲位を受けたのではなく、独自に皇帝を称しました。献帝の朝廷は引き続き存在し、両者は別の政治勢力でした。",
+      "sourceRefs": "『後漢書』孝献帝紀・袁術列伝、『三国志』魏書・袁術伝",
+      "sourceBasis": "正史本文"
+    },
+    {
+      "id": "advice",
+      "category": "relations",
+      "type": "match",
+      "prompt": "次の人物と、曹操のもとで行った働きを組み合わせてください。選択肢の重複使用はできません。",
+      "reference": "毛玠は兵糧を蓄える方針を進言。任峻は典農中郎将として屯田を運営し、荀攸は白馬の救援で袁紹軍を分ける策を進言しました。",
+      "sourceRefs": "『三国志』魏書・毛玠伝・任峻伝・荀攸伝",
+      "sourceBasis": "正史本文",
+      "items": [
+        {
+          "id": "mao",
+          "label": "毛玠"
+        },
+        {
+          "id": "ren",
+          "label": "任峻"
+        },
+        {
+          "id": "xun",
+          "label": "荀攸"
+        }
+      ],
+      "options": [
+        {
+          "id": "baima",
+          "label": "白馬救援の際、敵軍を分散させる策を進言した"
+        },
+        {
+          "id": "farm",
+          "label": "典農中郎将として屯田を運営した"
+        },
+        {
+          "id": "plan",
+          "label": "早い時期に耕作を奨励して軍用の物資を蓄えるよう進言した"
+        }
+      ],
+      "unique": true,
+      "correctAnswer": {
+        "mao": "plan",
+        "ren": "farm",
+        "xun": "baima"
+      }
+    },
+    {
+      "id": "surrender",
+      "category": "deep",
+      "type": "causal",
+      "prompt": "賈詡はなぜ張繍に、袁紹からの誘いを受けるより曹操に降るよう勧めたのでしょうか。史料にある理由を、覚えている範囲で説明してください。",
+      "reference": "賈詡伝では、曹操は天子を奉じていること、袁紹が強大なため小勢力を重く見るとは限らず、比較的弱い曹操なら援軍を喜ぶこと、大志を持つ者なら私怨を脇に置けることを賈詡が理由に挙げています。",
+      "sourceRefs": "『三国志』魏書・賈詡伝・張繍伝",
+      "sourceBasis": "正史本文"
+    },
+    {
+      "id": "siege",
+      "category": "basic",
+      "type": "single",
+      "prompt": "198年の下邳の戦いで、曹操軍が包囲中の呂布方を追い詰めるために取った方法はどれですか。一つ選んでください。",
+      "reference": "沂水・泗水を引き入れて城を攻めました。包囲中に侯成らが陳宮・高順を捕らえて降り、呂布も降伏しました。",
+      "sourceRefs": "『三国志』魏書・武帝紀、『三国志』魏書・呂布伝・荀攸伝",
+      "sourceBasis": "正史本文",
+      "options": [
+        {
+          "id": "water",
+          "label": "川の水を引いて城を水攻めにした"
+        },
+        {
+          "id": "fire",
+          "label": "船に火をつけて城門へ流し込んだ"
+        },
+        {
+          "id": "retreat",
+          "label": "退却を装って呂布を城の外へ誘い出した"
+        },
+        {
+          "id": "release",
+          "label": "包囲を解いて、別の城を攻めた"
+        }
+      ],
+      "correctAnswer": "water"
+    },
+    {
+      "id": "guandu",
+      "category": "written",
+      "type": "causal",
+      "prompt": "官渡の戦いはなぜ起きたのでしょうか。両勢力がどこで力を蓄え、どのように衝突へ進んだかを説明してください。",
+      "reference": "袁紹は公孫瓚を破って河北に大きな勢力を築き、黄河を越える進軍を計画しました。曹操は献帝を迎えた朝廷を擁し、中原に足場を持っていました。河北からの南下と曹操の防衛が衝突し、白馬・延津などでの戦いを経て官渡の対陣へ進みました。烏巣への攻撃は開戦後の転機です。",
+      "sourceRefs": "『三国志』魏書・武帝紀、『三国志』魏書・袁紹伝",
+      "sourceBasis": "正史本文"
+    },
+    {
+      "id": "guandu-after-xiapi",
+      "category": "relations",
+      "type": "tf",
+      "prompt": "「官渡の決戦は、曹操軍が下邳で呂布を降したあとに起きた。」正しければ○、誤っていれば×を選んでください。",
+      "reference": "下邳の戦いは建安3年（198年）、官渡の決戦は建安5年（200年）です。",
+      "sourceRefs": "『三国志』魏書・武帝紀",
+      "sourceBasis": "正史本文",
+      "options": [
+        {
+          "id": "yes",
+          "label": "○ 正しい"
+        },
+        {
+          "id": "no",
+          "label": "× 誤り"
+        }
+      ],
+      "correctAnswer": "yes"
+    }
+  ]
+}
