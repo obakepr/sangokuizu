@@ -5,6 +5,18 @@ function normalize(value) {
   return value.normalize("NFKC").replace(/\s+/gu, "");
 }
 
+function matchesFill(entry, aliases) {
+  const normalized = normalize(entry);
+  const answer = normalized
+    .replace(/^[、。,.]+|[、。,.]+$/gu, "")
+    .replace(/^(?:答え|回答)(?:は|:)[、,:]?/u, "")
+    .replace(/(?:です|でした)$/u, "");
+  return aliases.some((alias) => {
+    const expected = normalize(alias);
+    return expected === normalized || expected === answer;
+  });
+}
+
 function gradeMapped(q, value) {
   let correct = 0;
   let wrong = 0;
@@ -19,7 +31,7 @@ function gradeMapped(q, value) {
       continue;
     }
     if (q.type === "fill") {
-      if (q.correctAnswer[item.id].some((alias) => normalize(alias) === normalize(entry))) correct++;
+      if (matchesFill(entry, q.correctAnswer[item.id])) correct++;
       else unregistered++;
     } else if (q.unordered ? expected.includes(entry) : entry === q.correctAnswer[item.id]) {
       correct++;

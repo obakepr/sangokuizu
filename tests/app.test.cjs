@@ -169,10 +169,11 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   let quiz = byClass(app, "question");
   await check(field(quiz[0], "input"));
   await write(field(quiz[1], "textarea"), "疫病や生活の不安。");
-  await check(field(quiz[2], "input"));
-  await write(field(quiz[3], "input"), "　張 角 ");
-  await button(quiz[3], "未学習").click();
-  assert(field(quiz[3], "fieldset").disabled);
+  await check(field(quiz[6], "input"));
+  const nameAnswer = "　答えは チョウ カクです。 ";
+  await write(field(quiz[2], "input"), nameAnswer);
+  await button(quiz[2], "未学習").click();
+  assert(field(quiz[2], "fieldset").disabled);
   const notePanel = byClass(quiz[9], "memo-details")[0];
   assert.equal(notePanel.open, false);
   await field(notePanel, "summary").click();
@@ -180,7 +181,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   await write(field(notePanel, "textarea"), memo);
   await field(notePanel, "summary").click();
   assert(notePanel.textContent.includes("入力済み"));
-  const sorting = quiz[4];
+  const sorting = quiz[5];
   assert.equal(byClass(sorting, "status")[0].textContent, "未回答");
   await sorting.all((node) => node.tagName === "button" && node.textContent === "↑")[1].click();
   assert.equal(byClass(sorting, "status")[0].textContent, "部分回答");
@@ -217,11 +218,39 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
 
   await button(app, "回答編集に戻る").click();
   quiz = byClass(app, "question");
-  await button(quiz[3], "未学習").click();
-  assert.equal(field(quiz[3], "input").value, "　張 角 ");
+  await button(quiz[2], "未学習").click();
+  assert.equal(field(quiz[2], "input").value, nameAnswer);
   await button(app, "回答を終了する").click();
   await dialog.closeAs("finish");
   assert.equal(byClass(app, "result-correct").length, 3);
+
+  await button(app, "章一覧").click();
+  await byClass(app, "chapter-card")[2].click();
+  await byClass(app, "set-card")[0].click();
+  await write(field(byClass(app, "question")[2], "input"), "劉玄徳です");
+  await button(app, "回答を終了する").click();
+  await dialog.closeAs("finish");
+  assert.equal(byClass(app, "result-correct").length, 1);
+
+  await button(app, "章一覧").click();
+  await byClass(app, "chapter-card")[4].click();
+  await byClass(app, "set-card")[0].click();
+  for (const [answer, result] of [
+    ["答えは火計です。", "correct"],
+    ["ひぜめ", "correct"],
+    ["船に火をつけて攻撃した", "correct"],
+    ["燃やした船を曹操の船団に向かわせた", "ai_review"],
+    ["火計ではなく水攻め", "ai_review"]
+  ]) {
+    await write(field(byClass(app, "question")[8], "input"), answer);
+    await button(app, "回答を終了する").click();
+    await dialog.closeAs("finish");
+    assert.equal(byClass(app, "result-" + result).length, 1);
+    const text = field(byClass(app, "preview")[0], "textarea").value;
+    assert(text.includes("攻撃方法 → " + answer));
+    if (result === "ai_review") assert(text.includes("自動判定：要AI確認"));
+    await button(app, "回答編集に戻る").click();
+  }
   assert.deepEqual(h.errors, []);
 });
 
