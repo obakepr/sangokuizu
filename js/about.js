@@ -47,6 +47,7 @@ function renderHomeCredits() {
   const credit = element("div");
   credit.append(element("h2", "", "三国志 百問百考"),
     element("p", "", "企画・制作：おばP × ChatGPT"), element("p", "", "開発協力：OpenAI Codex"));
+  credit.append(element("p", "small", "バージョン " + APP_VERSION));
   panel.append(credit, button("このアプリについて・利用ガイド", renderAbout));
   return panel;
 }
@@ -134,7 +135,6 @@ function renderAbout() {
 
   page.append(button("← トップページへ戻る", () => renderHome(), "button guide-back"), intro, team,
     aboutSection("ご利用いただく皆さまへ", ABOUT_WELCOME), usage, credit, sources,
-    element("p", "small", "バージョン " + APP_VERSION),
     button("トップページへ戻る", () => renderHome()));
   mount(page, heading);
 }
