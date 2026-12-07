@@ -206,3 +206,21 @@ dialog p { margin: .65rem 0 .95rem; }
 .ex-initial-order { background: #f6f3e9; border: 1px solid var(--line); border-radius: 5px; padding: .55rem; margin-top: .5rem; }
 .ex-initial-order .ex-label { margin-block: 0 .15rem; }
 .ex-initial-order .sort-list { margin-top: .45rem; }
+
+/* アプリ紹介・制作クレジット */
+.home-credits { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: 1.65rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
+.home-credits h2 { font: 700 1rem/1.6 var(--serif); color: var(--dark); }
+.about-page { max-width: 54rem; }
+.about-intro { border-block: 1px solid var(--line); background: #f2ebda; padding: clamp(1rem, 4vw, 2rem); }
+.about-intro .page-title { margin-block: .2rem .9rem; }
+.about-intro p + p, .about-section p + p { margin-top: .65rem; }
+.about-section { margin-block: 1rem; }
+.about-section h2 { font: 700 1.3rem/1.5 var(--serif); color: var(--dark); margin-bottom: .65rem; }
+.about-section h3 { font-size: 1rem; margin-top: .65rem; }
+.about-section ul { padding-inline-start: 1.3rem; margin-block: .4rem .7rem; }
+.about-team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; }
+.about-person { background: #f6f3e9; border: 1px solid var(--line); border-radius: 7px; padding: .85rem; }
+.about-icon { display: inline-grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: 6px; background: #e4ede2; color: var(--green); font-weight: 700; }
+.about-person a { color: var(--green); }
+.about-ai { margin-top: .8rem; }
+.about-copy { width: 100%; overflow-wrap: anywhere; }
