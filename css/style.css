@@ -224,3 +224,22 @@ dialog p { margin: .65rem 0 .95rem; }
 .about-person a { color: var(--green); }
 .about-ai { margin-top: .8rem; }
 .about-copy { width: 100%; overflow-wrap: anywhere; }
+
+.ex-ai-guide { margin-top: .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding-inline: 1rem; }
+.ex-ai-guide > summary { padding-block: .55rem; }
+.ex-ai-guide[open] > summary { border-bottom: 1px solid var(--line); }
+.ex-ai-guide ol { list-style: none; padding: 0; margin: 0; }
+.ex-ai-guide li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .65rem; padding-block: .8rem; }
+.ex-ai-guide li + li { border-top: 1px solid var(--line); }
+.ex-ai-step-number { align-self: start; text-align: center; background: #e4ede2; color: var(--green); border-radius: 4px; font-weight: 700; }
+.ex-ai-guide h2 { font: 700 1.08rem/1.55 var(--serif); margin-bottom: .3rem; }
+.ex-ai-guide p + p, .ex-ai-guide li button, .ex-ai-guide li .actions { margin-top: .4rem; }
+.ex-ai-guide .actions button { margin-top: 0; }
+.ex-ai-guide a.button { text-decoration: none; }
+.ex-ai-example { background: #f5f2e9; border-left: 3px solid #ad965f; padding: .35rem .65rem; font-size: .87rem; }
+
+.about-profile-link { display: inline-flex; align-items: center; gap: .35rem; }
+.about-profile-icon { display: inline-grid; place-items: center; width: 1rem; height: 1rem; flex: none; text-decoration: none; }
+.about-profile-icon.video { height: .73rem; border-radius: .22rem; background: currentColor; }
+.about-profile-icon.video::before { content: ""; border: .22rem solid transparent; border-right: 0; border-left: .35rem solid var(--card); }
+.about-profile-icon.ghost { border-radius: 50% 50% 20% 20%; background: radial-gradient(circle at 33% 46%, var(--card) 1px, transparent 1.5px), radial-gradient(circle at 67% 46%, var(--card) 1px, transparent 1.5px), currentColor; }

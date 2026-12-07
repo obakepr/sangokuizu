@@ -205,7 +205,7 @@ function renderEx(message = "", query = "") {
   };
   search.addEventListener("input", draw);
   draw();
-  page.append(returnNavigation(), header, actions, status);
+  page.append(returnNavigation(), header, actions, renderExAiGuide(() => upload.click()), status);
   if (!exStorageAvailable) page.append(element("p", "small", "このブラウザでは次回に保存できません。残したい問題集はJSONを保存してください。"));
   else page.append(element("p", "small", "問題集はこのブラウザに保存されます。別の端末でも使うには「JSONを保存」でファイルを持ち運べます。"));
   page.append(searchLabel, search, list);

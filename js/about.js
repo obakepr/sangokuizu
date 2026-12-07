@@ -1,6 +1,6 @@
 "use strict";
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const CREATOR_X = "https://x.com/obakepr";
 const CREATOR_YOUTUBE = "https://www.youtube.com/@obakepr";
 const STREAM_CREDIT = "題名：三国志 百問百考\n制作：おばP　" + CREATOR_X;
@@ -23,7 +23,7 @@ const ABOUT_WELCOME = [
 ];
 
 const ABOUT_TEAM = [
-  ["👻", "おばP（おばけプロデューサー）", "企画・原案・学習設計・問題内容の確認", [["X（Twitter）", CREATOR_X], ["YouTube", CREATOR_YOUTUBE]]],
+  ["👻", "おばP（おばけプロデューサー）", "企画・原案・学習設計・問題内容の確認", [["X（Twitter）", CREATOR_X, "x"], ["YouTube", CREATOR_YOUTUBE, "video"], ["おばけの開発室", "https://obakepr.github.io/", "ghost"]]],
   ["💬", "ChatGPT（ちゃっぴー）", "共同企画・問題作成・解説作成・史料調査支援"],
   ["</>", "OpenAI Codex（コーデックん）", "アプリ開発・機能実装・問題データ管理"]
 ];
@@ -81,8 +81,11 @@ function renderAbout() {
     card.append(icon, element("h3", "", name), element("p", "", role));
     if (profiles.length) {
       const links = element("div", "actions");
-      for (const [label, url] of profiles) {
-        const link = element("a", "", label);
+      for (const [label, url, mark] of profiles) {
+        const link = element("a", "about-profile-link");
+        const icon = element("span", "about-profile-icon " + mark, mark === "x" ? "𝕏" : "");
+        aria(icon, "hidden", "true");
+        link.append(icon, label);
         link.href = url;
         links.append(link);
       }
