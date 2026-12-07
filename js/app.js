@@ -69,7 +69,7 @@ function renderHome(moveFocus = true) {
     cards.append(cardButton(chapter.title, chapter.period, chapter.description, chapter.number, () => renderChapter(chapter), "chapter-card"));
   }
   cards.append(cardButton(EX_CHAPTER.title, "", "問題集を作る・取り込む", EX_CHAPTER.number, () => renderEx(), "chapter-card ex-entry"));
-  section.append(head, cards);
+  section.append(head, cards, renderHomeCredits());
   const view = document.createDocumentFragment();
   view.append(hero, section);
   mount(view, title, moveFocus);
