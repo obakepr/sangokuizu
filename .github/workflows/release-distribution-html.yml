@@ -1,0 +1,32 @@
+name: リリースに配布用HTMLを添付
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リリースのタグをチェックアウト
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - name: Pythonをセットアップ
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: 配布用HTMLを生成
+        run: python3 scripts/build.py
+
+      - name: リリースに配布用HTMLを添付
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload --repo "$GITHUB_REPOSITORY" -- "$RELEASE_TAG" dist/sangokushi_hyakumon_hyakukou.html
