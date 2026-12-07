@@ -68,6 +68,7 @@ function renderHome(moveFocus = true) {
   for (const chapter of chapters) {
     cards.append(cardButton(chapter.title, chapter.period, chapter.description, chapter.number, () => renderChapter(chapter), "chapter-card"));
   }
+  cards.append(cardButton(EX_CHAPTER.title, "", "問題集を作る・取り込む", EX_CHAPTER.number, () => renderEx(), "chapter-card ex-entry"));
   section.append(head, cards);
   const view = document.createDocumentFragment();
   view.append(hero, section);
@@ -77,8 +78,9 @@ function renderHome(moveFocus = true) {
 function returnNavigation(chapter) {
   const bar = element("nav", "return-nav");
   aria(bar, "label", "戻る");
-  const destination = chapter ? chapter.number + "の問題集へ戻る" : "章一覧へ戻る";
-  const goBack = chapter ? () => renderChapter(chapter) : () => renderHome();
+  const isEx = chapter?.id === EX_CHAPTER.id;
+  const destination = isEx ? "EXの一覧へ戻る" : chapter ? chapter.number + "の問題集へ戻る" : "章一覧へ戻る";
+  const goBack = isEx ? () => renderEx() : chapter ? () => renderChapter(chapter) : () => renderHome();
   const back = button("", goBack, "button return-button");
   const arrow = element("span", "", "←");
   aria(arrow, "hidden", "true");
@@ -375,11 +377,12 @@ function renderQuestion(q, index, response, refreshCounts) {
   return card;
 }
 
-function renderQuiz(chapter, setData, session) {
+function renderQuiz(chapter, setData, session, returnToEditor) {
   document.title = setData.title + "｜三国志 百問百考";
   const page = element("div", "narrow page");
-  const { header, heading } = pageHeader(chapter.number + "　" + chapter.title, setData.title,
-    "出題範囲　" + setData.scope + "。全" + setData.questions.length + "問を、好きな順に回答できます。");
+  const { header, heading } = pageHeader(returnToEditor ? "EX　プレビュー" : chapter.number + "　" + chapter.title, setData.title,
+    returnToEditor ? "出題時の表示と操作を確認できます。作成画面に戻ると試した回答は消えます。" :
+      "出題範囲　" + setData.scope + "。全" + setData.questions.length + "問を、好きな順に回答できます。");
   const questions = element("div", "questions");
   const count = element("p", "");
   aria(count, "live", "polite");
@@ -393,9 +396,18 @@ function renderQuiz(chapter, setData, session) {
   setData.questions.forEach((q, i) => questions.append(renderQuestion(q, i, session.responses.get(q.id), refreshCounts)));
   const finish = element("section", "finish");
   const actions = element("div", "actions");
-  actions.append(button("回答を終了する", () => finishQuiz(chapter, setData, session), "button primary"));
-  finish.append(count, actions, element("p", "small", "回答と学習メモはタブ内に保持します。再読み込みやタブを閉じると消えます。"));
-  page.append(returnNavigation(chapter), header, questions, finish);
+  let nav;
+  if (returnToEditor) {
+    nav = element("nav", "return-nav");
+    nav.append(button("← 作成画面へ戻る", returnToEditor, "button return-button"));
+    actions.append(button("作成画面へ戻る", returnToEditor, "button primary"));
+    finish.append(count, actions);
+  } else {
+    nav = returnNavigation(chapter);
+    actions.append(button("回答を終了する", () => finishQuiz(chapter, setData, session), "button primary"));
+    finish.append(count, actions, element("p", "small", "回答と学習メモはタブ内に保持します。再読み込みやタブを閉じると消えます。"));
+  }
+  page.append(nav, header, questions, finish);
   mount(page, heading);
 }
 

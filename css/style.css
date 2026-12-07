@@ -174,3 +174,35 @@ dialog p { margin: .65rem 0 .95rem; }
 .guide-closing .button { margin-top: .85rem; }
 @media (max-width: 43rem) { .guide-step { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 30rem) { .guide-value-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* EX・追加問題集 */
+.ex-entry { border-color: #9aab96; background: #f0f4e9; }
+.ex-entry .chapter-number { color: var(--green); background: #dfeade; }
+.ex-entry .period:empty { display: none; }
+.ex-label { display: block; margin-block: .65rem .3rem; color: var(--green); font-weight: 650; }
+.ex-label input, .ex-label select, .ex-label textarea { margin-top: .25rem; font-weight: 400; }
+.ex-list { margin-top: 1rem; }
+.ex-card, .ex-editor-question { overflow-wrap: anywhere; }
+.ex-card-actions > :last-child { margin-inline-start: auto; }
+.ex-editor-question { margin-inline: 0; }
+.ex-editor-question > legend { color: var(--gold); font-weight: 700; padding-inline: .25rem; }
+.ex-editor-question > div, .ex-editor-question > details, .ex-editor-question > p { margin-top: .8rem; }
+.ex-editor-question > details, .ex-help { border-top: 1px solid var(--line); }
+.ex-help { margin-top: .65rem; }
+.ex-help p + p { margin-top: .45rem; }
+.ex-editor-fields .button { margin-top: .45rem; }
+.ex-status, .ex-progress { margin-top: .45rem; }
+.ex-status:empty { margin: 0; }
+.ex-progress { color: var(--green); font-weight: 650; }
+.ex-choice-list { display: grid; gap: .45rem; margin-block: .45rem; }
+.ex-choice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .4rem; align-items: center; }
+.ex-choice-row input { min-width: 0; }
+.ex-correct { display: flex; gap: .25rem; align-items: center; min-height: 44px; padding-inline: .35rem; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.ex-correct input { margin: 0; }
+.ex-correct:has(:checked) { background: #e7efe4; color: var(--green); }
+.ex-binary { padding: .2rem 0 0; border: 0; margin: .8rem 0 0; min-width: 0; }
+.ex-binary .actions { margin-top: 0; }
+.ex-binary .option { align-items: center; }
+.ex-initial-order { background: #f6f3e9; border: 1px solid var(--line); border-radius: 5px; padding: .55rem; margin-top: .5rem; }
+.ex-initial-order .ex-label { margin-block: 0 .15rem; }
+.ex-initial-order .sort-list { margin-top: .45rem; }
