@@ -59,14 +59,18 @@ function dateLabel(date) {
 }
 
 function exportText(chapter, setData, session, grades, instructions) {
+  const isEx = chapter.id === EX_CHAPTER.id;
   const lines = [
     "【三国志・理解度確認問題集】",
     chapter.number + "：" + chapter.title,
-    "問題集" + setData.id + "：" + setData.title,
+    isEx ? "問題集：" + setData.title : "問題集" + setData.id + "：" + setData.title,
+    ...(isEx && setData.author ? ["作者：" + setData.author] : []),
     "回答日：" + dateLabel(session.completedAt),
     "出題範囲：" + setData.scope,
-    "学習範囲の上限：208年・赤壁の戦い",
-    "出題基準：正史中心（演義・創作は区別）",
+    ...(isEx ? ["出題基準：作者による設定（正解・参考解説・史料は作者の記載）"] : [
+      "学習範囲の上限：208年・赤壁の戦い",
+      "出題基準：正史中心（演義・創作は区別）"
+    ]),
     ""
   ];
 

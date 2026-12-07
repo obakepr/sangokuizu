@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
+const { webcrypto } = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
@@ -9,7 +10,7 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 
 // DOM、クリップボード、ファイル保存の境界をテストで置き換える。
-function harness({ baseURI, data, read }) {
+function harness({ baseURI, data, read, storage = new Map() }) {
   const errors = [];
   let clipboard = "";
   let copyFails = false;
@@ -108,7 +109,12 @@ function harness({ baseURI, data, read }) {
   const sandbox = vm.createContext({
     document: doc,
     navigator: { clipboard: { async writeText(text) { if (copyFails) throw Error("blocked"); clipboard = text; } } },
-    window: { scrollTo() {} },
+    window: { scrollTo() {}, confirm: () => true },
+    crypto: webcrypto,
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => { storage.set(key, value); }
+    },
     Blob,
     fetch: read,
     URL: class extends URL {
@@ -155,7 +161,8 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
   });
   const { app, dialog } = h;
   await h.run(scripts);
-  assert.equal(byClass(app, "chapter-card").length, 5);
+  assert.equal(byClass(app, "chapter-card").length, 6);
+  assert(byClass(app, "chapter-card")[5].textContent.includes("EX"));
   await byClass(app, "guide-link")[0].click();
   assert.equal(field(app, "h1").textContent, "使い方ガイド");
   assert.equal(byClass(app, "guide-step").length, 7);
@@ -174,9 +181,9 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
     if (index) await button(app, "章一覧へ").click();
   }
   let quiz = byClass(app, "question");
-  await check(field(quiz[0], "input"));
+  await check(quiz[0].query((node) => node.tagName === "input" && node.value === "a"));
   await write(field(quiz[1], "textarea"), "疫病や生活の不安。");
-  await check(field(quiz[6], "input"));
+  await check(quiz[6].query((node) => node.tagName === "input" && node.value === "a"));
   const nameAnswer = "　答えは チョウ カクです。 ";
   await write(field(quiz[2], "input"), nameAnswer);
   await button(quiz[2], "未学習").click();
@@ -284,7 +291,7 @@ test("配布版はオフラインで全5章を開けて、回答・採点・提�
     }
     if (set.id === "04") {
       const responses = questions[1].all((node) => node.tagName === "input");
-      for (const checkbox of responses.slice(0, 3)) await check(checkbox);
+      for (const checkbox of responses.filter((input) => ["a", "b", "c"].includes(input.value))) await check(checkbox);
       const generals = questions[3].all((node) => node.tagName === "select");
       for (const [i, value] of [..."bac"].entries()) await write(generals[i], value, "change");
     }
@@ -441,4 +448,75 @@ test("公開版はサブパスからデータを読み込み、新規セット�
   await byClass(app, "return-button")[0].click();
   await byClass(app, "set-card")[4].click();
   assert.equal(field(byClass(app, "question")[0], "input").checked, true);
+});
+
+test("EXのプレビューから作成画面に戻れ、出題順と正解を保ったまま共有できる", async () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script defer src="\.\/([^"]+)"/g)]
+    .map(([, src]) => fs.readFileSync(path.join(root, src), "utf8"));
+  const data = execFileSync("python3", ["-c", "from scripts.build import read_data; import json; print(json.dumps(read_data()))"],
+    { cwd: root, encoding: "utf8" });
+  const storage = new Map();
+  const load = async () => {
+    const h = harness({ baseURI: "file:///sangokuizu.html", data, storage });
+    await h.run(scripts);
+    await byClass(h.app, "ex-entry")[0].click();
+    return h;
+  };
+
+  const h = await load();
+  const { app } = h;
+  await button(app, "問題集を作る").click();
+  await button(app, "入力例を入れる").click();
+  assert.equal(byClass(app, "ex-progress")[0].textContent, "入力完了 5／5問");
+  const order = byClass(app, "ex-editor-question")[3];
+  const firstRow = byClass(order, "sort-row")[0];
+  await button(firstRow, "↓").click();
+  const shown = byClass(order, "sort-label").map(node => node.textContent.slice(2));
+  await button(app, "プレビュー").click();
+  const preview = byClass(app, "question");
+  assert.equal(preview.length, 5);
+  assert.deepEqual(byClass(preview[3], "sort-label").map(node => node.textContent.slice(3)), shown);
+  await check(field(preview[0], "input"));
+  await button(app, "作成画面へ戻る").click();
+
+  await button(app, "問題集ファイルを保存").click();
+  const json = await h.download().blob.text();
+  const emitted = JSON.parse(json);
+  const timeline = emitted.questions[3];
+  assert.deepEqual(timeline.options, shown);
+  assert.deepEqual(timeline.answer.map(n => timeline.options[n - 1]), ["黄巾の乱", "官渡の戦い", "赤壁の戦い"]);
+  await button(app, "EXに追加").click();
+  await button(app, "問題を解く").click();
+  assert.equal(field(byClass(app, "question")[0], "input").checked, false);
+
+  await check(field(byClass(app, "question")[0], "input"));
+  await byClass(app, "return-button")[0].click();
+  await button(app, "編集").click();
+  assert.equal(byClass(app, "ex-progress")[0].textContent, "入力完了 5／5問");
+  const title = field(byClass(app, "ex-editor-fields")[0], "input");
+  assert.equal(title.value, emitted.title);
+  await write(title, "修正版");
+  const firstQuestion = byClass(app, "ex-editor-question")[0];
+  await write(field(firstQuestion, "textarea"), "修正した問題文");
+  await button(app, "プレビュー").click();
+  assert.equal(byClass(app, "question-title")[0].textContent, "修正した問題文");
+  await button(app, "作成画面へ戻る").click();
+  await button(app, "変更を保存").click();
+  assert.equal(byClass(app, "ex-card").length, 1);
+  await button(app, "問題を解く").click();
+  assert.equal(field(byClass(app, "question")[0], "input").checked, false);
+
+  const reloaded = await load();
+  assert.equal(byClass(reloaded.app, "ex-card").length, 1);
+  assert.match(byClass(reloaded.app, "ex-card")[0].textContent, /修正版/);
+  const upload = reloaded.app.query(node => node.type === "file");
+  upload.files = [{ size: json.length, text: async () => json }];
+  await upload.fire("change");
+  const cards = byClass(reloaded.app, "ex-card");
+  assert.equal(cards.length, 2);
+  assert.match(cards[0].textContent, /取り込み/);
+  assert.match(cards[1].textContent, /自作/);
+  assert.equal(button(cards[0], "編集"), undefined);
+  assert(button(cards[1], "編集"));
 });
