@@ -1,5 +1,6 @@
 "use strict";
 
+const APP_VERSION = "1.0.0";
 const CREATOR_X = "https://x.com/obakepr";
 const CREATOR_YOUTUBE = "https://www.youtube.com/@obakepr";
 const STREAM_CREDIT = "題名：三国志 百問百考\n制作：おばP　" + CREATOR_X;
@@ -133,6 +134,7 @@ function renderAbout() {
 
   page.append(button("← トップページへ戻る", () => renderHome(), "button guide-back"), intro, team,
     aboutSection("ご利用いただく皆さまへ", ABOUT_WELCOME), usage, credit, sources,
+    element("p", "small", "バージョン " + APP_VERSION),
     button("トップページへ戻る", () => renderHome()));
   mount(page, heading);
 }
